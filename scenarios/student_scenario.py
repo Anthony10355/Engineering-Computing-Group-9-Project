@@ -98,3 +98,11 @@ STUDENT_SCENARIOS.update(HOLDOUT_SCENARIOS)
 # Stand-ins for the leaderboard's parked-truck scenes (scenarios/truck_gap_suite.py).
 from scenarios.truck_gap_suite import TRUCK_GAP_SCENARIOS  # noqa: E402
 STUDENT_SCENARIOS.update(TRUCK_GAP_SCENARIOS)
+
+# Long event-day scenes (scenarios/festival_suite.py): rush hour, tournament, sports day, fair.
+from scenarios.festival_suite import FESTIVAL_SCENARIOS  # noqa: E402
+STUDENT_SCENARIOS.update(FESTIVAL_SCENARIOS)
+
+# Rebuild of the leaderboard's roundabout_pedestrian_yield scene + variants (scenarios/roundabout_suite.py).
+from scenarios.roundabout_suite import ROUNDABOUT_SCENARIOS  # noqa: E402
+STUDENT_SCENARIOS.update(ROUNDABOUT_SCENARIOS)

@@ -50,9 +50,26 @@ CROSSING_TIME_BUFFER_S = 1.0     # keep 1 s between us and crossing traffic
 CRUISE_LIMIT_FRACTION = 0.97     # Team 9: cruise at 97 % of the posted limit (never below the desired speed)
 
 
-FINAL_APPROACH_M = 80.0          # the speed-up is only used this close to the goal
+FINAL_APPROACH_M = 75.0          # the speed-up is only used this close to the goal (inside the
+                                 # 80 m sensor range, so everything up to the goal is in view)
 CLEAR_AHEAD_M = 100.0           # no junction / stop line / crosswalk within this distance
 CLEAR_SIDE_M = 15.0              # ... and no road user ahead of us or beside us closer than this sideways
+
+
+def cannot_interact(obs, a, boost_speed: float) -> bool:
+    """Team 9: a road user that cannot come into our way while we speed up:
+    oncoming traffic in its own lanes (left of ours), a vehicle ahead that is
+    faster than we will be, or a vehicle behind that is slower than we are.
+    Pedestrians and cyclists always count."""
+    if a.kind in ("pedestrian", "bicycle"):
+        return False
+    if a.vx_mps < -1.0 and a.y_m <= -2.6 and abs(a.vy_mps) < 0.5:
+        return True                              # oncoming, in its own lane, not drifting toward us
+    if a.x_m > 5.0 and a.vx_mps > boost_speed + 0.5 and abs(a.vy_mps) < 0.5:
+        return True                              # ahead and pulling away
+    if a.x_m < -6.0 and 0.0 <= a.vx_mps < obs.ego.speed_mps - 0.5 and abs(a.vy_mps) < 0.5:
+        return True                              # behind and falling back (or parked)
+    return False
 
 
 def road_is_clear(obs) -> bool:
@@ -76,10 +93,36 @@ def road_is_clear(obs) -> bool:
             return False
     if any(j.entry_distance_m < CLEAR_AHEAD_M and j.exit_distance_m > -5.0 for j in obs.junctions):
         return False
+    boost = min(obs.speed_limit_mps, max(obs.desired_speed_mps, CRUISE_LIMIT_FRACTION * obs.speed_limit_mps))
     for a in obs.actors:
-        if abs(a.y_m) < CLEAR_SIDE_M:
+        if a.kind in ("pedestrian", "bicycle") and a.x_m > -5.0:
+            return False                         # people ahead, however far to the side, may step out
+        if abs(a.y_m) < CLEAR_SIDE_M and not cannot_interact(obs, a, boost):
             return False                         # anything ahead of, beside or behind us on the road
     return True
+
+
+def conflict_stop_limits(obs, normal: SpeedLimits) -> SpeedLimits:
+    """Team 9: braking limits for "stop before a predicted conflict".
+
+    Scenes are timed for a car at the desired speed braking at 3 m/s^2.  When
+    we are faster than that (the final-approach speed-up), someone who appears
+    late, e.g. a pedestrian stepping out ~15 m ahead, leaves us less room than
+    the scene allows for.  So above the desired speed we brake firmly (6 m/s^2):
+    from 10.8 m/s that stops in less distance than 3 m/s^2 from 8.5 m/s, so we
+    never need more room than a car at the desired speed would.  Not when a
+    vehicle is close behind us in our lane: it would not expect the hard stop."""
+    if obs.ego.speed_mps <= obs.desired_speed_mps + 0.2:
+        return normal
+    current = obs.lanes["current"]
+    for a in obs.actors:
+        if a.kind == "pedestrian":
+            continue
+        s, d = actor_position_on_lane(current, a)
+        behind = current.ego_s_m - s
+        if 0.0 < behind < 10.0 + 2.0 * max(a.speed_mps, 0.0) and abs(d) < 0.5 * current.width_m + 0.5:
+            return normal
+    return FIRM_LIMITS
 
 
 def cruise_speed(obs) -> float:
@@ -111,6 +154,7 @@ class Team9Planner:
         self.last_change_time_s = -math.inf
         self.stop_sign_done: set = set()
         self.stop_sign_wait_start: Optional[float] = None
+        self.firm_conflict_stop = False                # Team 9: a firm conflict stop is in progress
 
     # ==================================================================
     def plan(self, obs) -> Trajectory:
@@ -128,11 +172,16 @@ class Team9Planner:
         # stop just before the first predicted conflict of the current-lane cruise plan
         cruise = next((c for c in candidates if c.name == "cruise" and c.lane_name == "current"), None)
         if cruise is not None and not cruise.valid and cruise.conflict_s is not None:
+            # Team 9: see conflict_stop_limits; once a firm stop has started, finish it firmly
+            limits = FIRM_LIMITS if self.firm_conflict_stop else conflict_stop_limits(obs, normal)
+            self.firm_conflict_stop = limits is FIRM_LIMITS
             extra = self._stop_candidate(obs, current, self._conflict_stop(obs, cruise), "conflict ahead",
-                                         normal)
+                                         limits)
             if extra is not None:
                 self._check(obs, extra)
                 candidates.append(extra)
+        else:
+            self.firm_conflict_stop = False
         for c in candidates:
             self._cost(obs, c)
 

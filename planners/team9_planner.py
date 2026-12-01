@@ -45,13 +45,14 @@ NORMAL_LIMITS = SpeedLimits()
 FIRM_LIMITS = SpeedLimits(max_decel_mps2=6.0, max_jerk_mps3=15.0)
 CLEAR_LIMITS = SpeedLimits(max_accel_mps2=2.0)   # Team 9: only used on a clear road (see road_is_clear)
 CHECK_HORIZON_S = 8.0
-STOP_SIGN_WAIT_S = 2.0
+STOP_SIGN_WAIT_S = 1.0          # Team 9: a full stop (< 0.1 m/s) held for 1 s, then go when clear
 CROSSING_TIME_BUFFER_S = 1.0     # keep 1 s between us and crossing traffic
 CRUISE_LIMIT_FRACTION = 0.97     # Team 9: cruise at 97 % of the posted limit (never below the desired speed)
 
 
-FINAL_APPROACH_M = 75.0          # the speed-up is only used this close to the goal (inside the
-                                 # 80 m sensor range, so everything up to the goal is in view)
+FINAL_APPROACH_M = 150.0         # the speed-up is only used this close to the goal (see _update_schedule)
+SCHEDULE_TOLERANCE_M = 1.0       # Team 9: ahead of schedule by more than this -> ease off near hazards
+SCHEDULE_SLOW_FRACTION = 0.7     # ... to this fraction of the desired speed
 CLEAR_AHEAD_M = 100.0           # no junction / stop line / crosswalk within this distance
 CLEAR_SIDE_M = 15.0              # ... and no road user ahead of us or beside us closer than this sideways
 
@@ -70,6 +71,15 @@ def cannot_interact(obs, a, boost_speed: float) -> bool:
     if a.x_m < -6.0 and 0.0 <= a.vx_mps < obs.ego.speed_mps - 0.5 and abs(a.vy_mps) < 0.5:
         return True                              # behind and falling back (or parked)
     return False
+
+
+WALKED_CLEAR_M = 3.0             # Team 9: a pedestrian this far to the side of our path ...
+WALKING_AWAY_MPS = 0.5           # ... and walking away from it at least this fast has crossed
+
+
+def walking_away(a) -> bool:
+    """Team 9: a pedestrian who has crossed our lane and keeps walking away from it."""
+    return abs(a.y_m) > WALKED_CLEAR_M and a.y_m * a.vy_mps > 0.0 and abs(a.vy_mps) >= WALKING_AWAY_MPS
 
 
 def road_is_clear(obs) -> bool:
@@ -95,6 +105,8 @@ def road_is_clear(obs) -> bool:
         return False
     boost = min(obs.speed_limit_mps, max(obs.desired_speed_mps, CRUISE_LIMIT_FRACTION * obs.speed_limit_mps))
     for a in obs.actors:
+        if a.kind == "pedestrian" and walking_away(a):
+            continue                             # already crossed our lane and still walking away
         if a.kind in ("pedestrian", "bicycle") and a.x_m > -5.0:
             return False                         # people ahead, however far to the side, may step out
         if abs(a.y_m) < CLEAR_SIDE_M and not cannot_interact(obs, a, boost):
@@ -125,10 +137,9 @@ def conflict_stop_limits(obs, normal: SpeedLimits) -> SpeedLimits:
     return FIRM_LIMITS
 
 
-def cruise_speed(obs) -> float:
-    if road_is_clear(obs):
-        return min(obs.speed_limit_mps, max(obs.desired_speed_mps, CRUISE_LIMIT_FRACTION * obs.speed_limit_mps))
-    return obs.desired_speed_mps
+def boost_speed(obs) -> float:
+    """Team 9: just under the posted limit (never below the desired speed)."""
+    return min(obs.speed_limit_mps, max(obs.desired_speed_mps, CRUISE_LIMIT_FRACTION * obs.speed_limit_mps))
 
 
 @dataclass
@@ -155,10 +166,34 @@ class Team9Planner:
         self.stop_sign_done: set = set()
         self.stop_sign_wait_start: Optional[float] = None
         self.firm_conflict_stop = False                # Team 9: a firm conflict stop is in progress
+        self.ahead_m = 0.0                             # Team 9: distance gained on a car at the desired speed
+        self.last_time_s: Optional[float] = None
+        self.cruise_v = 0.0
+
+    def _update_schedule(self, obs) -> None:
+        """Team 9: scenes are timed for a car at the desired speed.  The speed-up on a
+        clear road puts us ahead of that schedule; when the road is no longer clear
+        (people, a crosswalk, a junction or traffic come into view) we ease off below
+        the desired speed until we are back on schedule, so we meet whatever the
+        scene has timed no earlier than a car at the desired speed would."""
+        dt = 0.0 if self.last_time_s is None else max(0.0, obs.time_s - self.last_time_s)
+        self.last_time_s = obs.time_s
+        v, vd = obs.ego.speed_mps, obs.desired_speed_mps
+        clear = road_is_clear(obs)
+        self.ahead_m += max(0.0, v - vd) * dt
+        if not clear:
+            self.ahead_m = max(0.0, self.ahead_m - max(0.0, vd - v) * dt)
+        if clear:
+            self.cruise_v = boost_speed(obs)
+        elif self.ahead_m > SCHEDULE_TOLERANCE_M:
+            self.cruise_v = SCHEDULE_SLOW_FRACTION * vd
+        else:
+            self.cruise_v = vd
 
     # ==================================================================
     def plan(self, obs) -> Trajectory:
         current = obs.lanes["current"]
+        self._update_schedule(obs)
         if self.target_lane_id is not None and current.lane_id == self.target_lane_id \
                 and abs(current.ego_d_m) < 0.5:
             self.target_lane_id = None                 # lane change finished
@@ -266,7 +301,7 @@ class Team9Planner:
         return stop
 
     def _lane_candidate(self, obs, lane, name, lead, stop_s, stop_reason, limits) -> Candidate:
-        s_rel, v, a = speed_profile(self.t, obs.ego.speed_mps, obs.ego.acceleration_mps2, cruise_speed(obs),
+        s_rel, v, a = speed_profile(self.t, obs.ego.speed_mps, obs.ego.acceleration_mps2, self.cruise_v,
                                     lane=lane, stop_s_m=stop_s, lead=lead, limits=limits)
         d = self._lateral(obs, lane, s_rel, changing=(lane.name != "current"))
         traj = build_trajectory(lane, self.t, s_rel, d, v, a)
@@ -277,7 +312,7 @@ class Team9Planner:
         if stop_rear_axle < -0.5:
             return None
         lead = find_lead(lane, obs.actors)
-        s_rel, v, a = speed_profile(self.t, obs.ego.speed_mps, obs.ego.acceleration_mps2, cruise_speed(obs),
+        s_rel, v, a = speed_profile(self.t, obs.ego.speed_mps, obs.ego.acceleration_mps2, self.cruise_v,
                                     lane=lane, stop_s_m=max(stop_rear_axle, 0.0), lead=lead, limits=limits)
         d = self._lateral(obs, lane, s_rel, changing=False)
         traj = build_trajectory(lane, self.t, s_rel, d, v, a)

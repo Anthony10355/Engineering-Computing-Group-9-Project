@@ -55,6 +55,22 @@ SCHEDULE_TOLERANCE_M = 1.0       # Team 9: ahead of schedule by more than this -
 SCHEDULE_SLOW_FRACTION = 0.7     # ... to this fraction of the desired speed
 CLEAR_AHEAD_M = 100.0           # no junction / stop line / crosswalk within this distance
 CLEAR_SIDE_M = 15.0              # ... and no road user ahead of us or beside us closer than this sideways
+CATCH_UP_MARGIN_M = 1.0          # Team 9: behind schedule by more than this -> catch up on a clear road
+CATCH_UP_LIMITS_CLEAR = True
+OWN_LEAD_MARGIN_M = 3.0          # Team 9: see _can_still_stop_behind
+OWN_LEAD_MIN_SPEED_MPS = 2.0
+
+
+def _can_still_stop_behind(obs, lead) -> bool:
+    """Team 9: while changing lanes, the vehicle ahead in our old lane only slows
+    us down if we could NOT otherwise still stop behind it at normal braking
+    (e.g. the change has to be abandoned).  A moving vehicle that we can still
+    stop behind is left to the trajectory check, so we can accelerate past it."""
+    if lead.speed_mps < OWN_LEAD_MIN_SPEED_MPS:
+        return False
+    v = obs.ego.speed_mps
+    need = max(0.0, v * v - lead.speed_mps ** 2) / (2.0 * NORMAL_LIMITS.max_decel_mps2)
+    return lead.gap_m > need + OWN_LEAD_MARGIN_M
 
 
 def cannot_interact(obs, a, boost_speed: float) -> bool:
@@ -82,7 +98,7 @@ def walking_away(a) -> bool:
     return abs(a.y_m) > WALKED_CLEAR_M and a.y_m * a.vy_mps > 0.0 and abs(a.vy_mps) >= WALKING_AWAY_MPS
 
 
-def road_is_clear(obs) -> bool:
+def road_is_clear(obs, final_approach_only: bool = True) -> bool:
     """Team 9: nothing that the driving could interact with is in view ahead.
 
     Every leaderboard scene is timed around the baseline's driving, so we drive
@@ -94,7 +110,7 @@ def road_is_clear(obs) -> bool:
     Only on the FINAL approach: arriving earlier anywhere else changes when we
     meet what the scene has timed (tested: a car revealed in our lane was met
     2 m earlier and the scene ended in a crash).  Past the goal nothing counts."""
-    if obs.distance_to_goal_m > FINAL_APPROACH_M:
+    if final_approach_only and obs.distance_to_goal_m > FINAL_APPROACH_M:
         return False
     if obs.stop_lines or obs.crosswalks:
         if any(sl.distance_m < CLEAR_AHEAD_M for sl in obs.stop_lines):
@@ -169,6 +185,8 @@ class Team9Planner:
         self.ahead_m = 0.0                             # Team 9: distance gained on a car at the desired speed
         self.last_time_s: Optional[float] = None
         self.cruise_v = 0.0
+        self.schedule_m = 0.0                          # Team 9: signed: + ahead of / - behind a desired-speed car
+        self.catching_up = False
 
     def _update_schedule(self, obs) -> None:
         """Team 9: scenes are timed for a car at the desired speed.  The speed-up on a
@@ -180,10 +198,16 @@ class Team9Planner:
         self.last_time_s = obs.time_s
         v, vd = obs.ego.speed_mps, obs.desired_speed_mps
         clear = road_is_clear(obs)
-        self.ahead_m += max(0.0, v - vd) * dt
+        self.schedule_m += (v - vd) * dt
+        # Team 9: anywhere on the route, a clear road may be used to win back time lost
+        # earlier (stops, slow traffic), but only up to the schedule of a desired-speed car
+        self.catching_up = not clear and self.schedule_m < -CATCH_UP_MARGIN_M \
+            and road_is_clear(obs, final_approach_only=False)
+        if not self.catching_up:
+            self.ahead_m += max(0.0, v - vd) * dt
         if not clear:
             self.ahead_m = max(0.0, self.ahead_m - max(0.0, vd - v) * dt)
-        if clear:
+        if clear or self.catching_up:
             self.cruise_v = boost_speed(obs)
         elif self.ahead_m > SCHEDULE_TOLERANCE_M:
             self.cruise_v = SCHEDULE_SLOW_FRACTION * vd
@@ -200,7 +224,8 @@ class Team9Planner:
             self.last_change_time_s = obs.time_s
 
         stop_s, stop_reason = self._traffic_control_stop(obs)
-        normal = CLEAR_LIMITS if road_is_clear(obs) else NORMAL_LIMITS      # Team 9: see road_is_clear
+        normal = CLEAR_LIMITS if road_is_clear(obs) or (CATCH_UP_LIMITS_CLEAR and self.catching_up) \
+            else NORMAL_LIMITS                                               # Team 9: see road_is_clear
         candidates = self._make_candidates(obs, normal, stop_s, stop_reason)
         for c in candidates:
             self._check(obs, c)
@@ -277,6 +302,8 @@ class Team9Planner:
             if name != "current":
                 # until we are in the new lane, the car ahead in our lane still matters
                 own_lead = find_lead(current, obs.actors)
+                if own_lead is not None and _can_still_stop_behind(obs, own_lead):
+                    own_lead = None                  # Team 9: see _can_still_stop_behind
                 if own_lead is not None and (lead is None or own_lead.gap_m < lead.gap_m):
                     lead = own_lead
             out.append(self._lane_candidate(obs, lane, "cruise", lead, stop_s, stop_reason, limits))

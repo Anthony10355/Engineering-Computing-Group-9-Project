@@ -47,7 +47,7 @@ CLEAR_LIMITS = SpeedLimits(max_accel_mps2=2.0)   # Team 9: only used on a clear 
 CHECK_HORIZON_S = 8.0
 STOP_SIGN_WAIT_S = 1.0          # Team 9: a full stop (< 0.1 m/s) held for 1 s, then go when clear
 CROSSING_TIME_BUFFER_S = 1.0     # keep 1 s between us and crossing traffic
-CRUISE_LIMIT_FRACTION = 0.97     # Team 9: cruise at 97 % of the posted limit (never below the desired speed)
+CRUISE_LIMIT_FRACTION = 1.0     # Team 9: on a clear road cruise at the posted limit (never above it) (never below the desired speed)
 
 
 FINAL_APPROACH_M = 150.0         # the speed-up is only used this close to the goal (see _update_schedule)
@@ -103,7 +103,7 @@ def road_is_clear(obs, final_approach_only: bool = True) -> bool:
 
     Every leaderboard scene is timed around the baseline's driving, so we drive
     EXACTLY like the baseline whenever anything is going on.  Only on a clear
-    road do we use it to win back time: cruise just under the posted limit and
+    road do we use it to win back time: cruise at the posted limit and
     accelerate at the controller's 2 m/s^2 (the score's time bonus compares
     with the desired speed, so this recovers time lost at earlier stops).
 
@@ -154,7 +154,7 @@ def conflict_stop_limits(obs, normal: SpeedLimits) -> SpeedLimits:
 
 
 def boost_speed(obs) -> float:
-    """Team 9: just under the posted limit (never below the desired speed)."""
+    """Team 9: the posted limit (never below the desired speed)."""
     return min(obs.speed_limit_mps, max(obs.desired_speed_mps, CRUISE_LIMIT_FRACTION * obs.speed_limit_mps))
 
 

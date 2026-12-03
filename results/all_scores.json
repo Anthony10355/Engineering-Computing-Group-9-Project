@@ -1,0 +1,512 @@
+[
+  {
+    "scenario": "lead_vehicle_brakes",
+    "desc": "Slower lead car brakes to a stop, waits, then drives on; the left lane is busy",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 38.7 s)",
+      "progress": "100 %",
+      "simulation time": "38.7 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "92.9 / 100",
+      "score": 92.9
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 38.4 s)",
+      "progress": "100 %",
+      "simulation time": "38.4 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "93.0 / 100",
+      "score": 93.0
+    }
+  },
+  {
+    "scenario": "lane_change_overtake",
+    "desc": "Slow truck ahead; a fast car approaches in the left lane - let it pass, overtake, return",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 43.9 s)",
+      "progress": "100 %",
+      "simulation time": "43.9 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "98.2 / 100",
+      "score": 98.2
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 41.5 s)",
+      "progress": "100 %",
+      "simulation time": "41.5 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "99.3 / 100",
+      "score": 99.3
+    }
+  },
+  {
+    "scenario": "intersection_crossing_traffic",
+    "desc": "Uncontrolled junction, straight through; cars cross from the left and right - yield, then go",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 34.2 s)",
+      "progress": "100 %",
+      "simulation time": "34.2 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "96.7 / 100",
+      "score": 96.7
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 21.3 s)",
+      "progress": "100 %",
+      "simulation time": "21.3 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "100.0 / 100",
+      "score": 100.0
+    }
+  },
+  {
+    "scenario": "my_crosswalk",
+    "desc": "A pedestrian waits at the crosswalk and then crosses in front of the car",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 28.5 s)",
+      "progress": "100 %",
+      "simulation time": "28.5 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "97.6 / 100",
+      "score": 97.6
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 26.6 s)",
+      "progress": "100 %",
+      "simulation time": "26.6 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "98.8 / 100",
+      "score": 98.8
+    }
+  },
+  {
+    "scenario": "city_mix",
+    "desc": "Truck brakes ahead, then a pedestrian at a crosswalk, then overtaking the slow truck",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 51.8 s)",
+      "progress": "100 %",
+      "simulation time": "51.8 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "93.1 / 100",
+      "score": 93.1
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 49.8 s)",
+      "progress": "100 %",
+      "simulation time": "49.8 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "93.7 / 100",
+      "score": 93.7
+    }
+  },
+  {
+    "scenario": "st_stop_sign_left_turn",
+    "desc": "All-way stop, left turn across an oncoming car, plus a car arriving from the right",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 44.1 s)",
+      "progress": "100 %",
+      "simulation time": "44.1 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "92.3 / 100",
+      "score": 92.3
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 42.6 s)",
+      "progress": "100 %",
+      "simulation time": "42.6 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "92.7 / 100",
+      "score": 92.7
+    }
+  },
+  {
+    "scenario": "st_red_then_green",
+    "desc": "Arrive at a red light, wait, go on green; cross traffic uses its green meanwhile",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 37.3 s)",
+      "progress": "100 %",
+      "simulation time": "37.3 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "95.3 / 100",
+      "score": 95.3
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 32.5 s)",
+      "progress": "100 %",
+      "simulation time": "32.5 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "97.5 / 100",
+      "score": 97.5
+    }
+  },
+  {
+    "scenario": "st_yellow_dilemma",
+    "desc": "Light turns yellow in the dilemma zone, red 3 s later",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 24.8 s)",
+      "progress": "100 %",
+      "simulation time": "24.8 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "100.0 / 100",
+      "score": 100.0
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 22.9 s)",
+      "progress": "100 %",
+      "simulation time": "22.9 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "100.0 / 100",
+      "score": 100.0
+    }
+  },
+  {
+    "scenario": "st_right_turn_cross_car",
+    "desc": "Right turn at an uncontrolled junction while a car approaches from the left",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 33.9 s)",
+      "progress": "100 %",
+      "simulation time": "33.9 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "96.3 / 100",
+      "score": 96.3
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 33.6 s)",
+      "progress": "100 %",
+      "simulation time": "33.6 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "96.4 / 100",
+      "score": 96.4
+    }
+  },
+  {
+    "scenario": "st_cyclist_on_curve",
+    "desc": "Cyclist at the lane edge on an S-curve, busy left lane - follow, then pass with room",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 58.7 s)",
+      "progress": "100 %",
+      "simulation time": "58.7 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "90.2 / 100",
+      "score": 90.2
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 41.8 s)",
+      "progress": "100 %",
+      "simulation time": "41.8 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "94.4 / 100",
+      "score": 94.4
+    }
+  },
+  {
+    "scenario": "st_occluded_pedestrian",
+    "desc": "Pedestrian steps out from in front of a parked truck (late detection)",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 27.3 s)",
+      "progress": "100 %",
+      "simulation time": "27.3 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "98.3 / 100",
+      "score": 98.3
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 26.7 s)",
+      "progress": "100 %",
+      "simulation time": "26.7 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "98.7 / 100",
+      "score": 98.7
+    }
+  },
+  {
+    "scenario": "st_cut_in",
+    "desc": "Car cuts in close in front, then brakes",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 32.7 s)",
+      "progress": "100 %",
+      "simulation time": "32.7 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "98.4 / 100",
+      "score": 98.4
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 29.7 s)",
+      "progress": "100 %",
+      "simulation time": "29.7 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "100.0 / 100",
+      "score": 100.0
+    }
+  },
+  {
+    "scenario": "st_tight_gaps",
+    "desc": "Uncontrolled junction: platoon of cars from the left with one usable gap",
+    "baseline": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 35.5 s)",
+      "progress": "100 %",
+      "simulation time": "35.5 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "96.0 / 100",
+      "score": 96.0
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 30.4 s)",
+      "progress": "100 %",
+      "simulation time": "30.4 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "98.8 / 100",
+      "score": 98.8
+    }
+  },
+  {
+    "scenario": "hz_fallen_tree",
+    "desc": "A tree falls across the ego lane 38 m ahead; brake, let left-lane cars pass, drive around it",
+    "baseline": {
+      "exit": 0,
+      "end reason": "time limit",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "False",
+      "progress": "22 %",
+      "simulation time": "55.0 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "10.9 / 100",
+      "score": 10.9
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 33.5 s)",
+      "progress": "100 %",
+      "simulation time": "33.5 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "94.9 / 100",
+      "score": 94.9
+    }
+  },
+  {
+    "scenario": "hz_tornado",
+    "desc": "Erratic tornado charges, retreats and throws debris: stay 25 m away or be sucked in, then slalom",
+    "baseline": {
+      "exit": 0,
+      "end reason": "time limit",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "False",
+      "progress": "49 %",
+      "simulation time": "90.0 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "24.3 / 100",
+      "score": 24.3
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 49.3 s)",
+      "progress": "100 %",
+      "simulation time": "49.3 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "92.2 / 100",
+      "score": 92.2
+    }
+  },
+  {
+    "scenario": "hz_crash_ahead",
+    "desc": "Two cars ahead crash and block the ego lane; emergency stop, then pass the wreck on the left",
+    "baseline": {
+      "exit": 0,
+      "end reason": "time limit",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "False",
+      "progress": "34 %",
+      "simulation time": "55.0 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "16.9 / 100",
+      "score": 16.9
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 25.7 s)",
+      "progress": "100 %",
+      "simulation time": "25.7 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "99.4 / 100",
+      "score": 99.4
+    }
+  },
+  {
+    "scenario": "hz_everything_at_once",
+    "desc": "Runaway truck crashes ahead, wrong-way driver in the only free lane, people flee the wreck, then a tornado charges and throws debris",
+    "baseline": {
+      "exit": 0,
+      "end reason": "time limit",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "False",
+      "progress": "28 %",
+      "simulation time": "110.0 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "14.2 / 100",
+      "score": 14.2
+    },
+    "student": {
+      "exit": 0,
+      "end reason": "goal reached",
+      "collision": "False",
+      "road departure": "False",
+      "goal reached": "True  (at 76.6 s)",
+      "progress": "100 %",
+      "simulation time": "76.6 s",
+      "planner errors": "0",
+      "rule violations": "none",
+      "SCORE": "90.3 / 100",
+      "score": 90.3
+    }
+  }
+]

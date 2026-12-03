@@ -82,3 +82,27 @@ STUDENT_SCENARIOS.update(STRESS_TESTS)
 # Hazard scenes (scenarios/hazard_scenarios.py): fallen tree, tornado, crash ahead.
 from scenarios.hazard_scenarios import HAZARD_SCENARIOS  # noqa: E402
 STUDENT_SCENARIOS.update(HAZARD_SCENARIOS)
+
+# Robustness suite (scenarios/robustness_suite.py): many short scenes for testing the planner.
+from scenarios.robustness_suite import ROBUSTNESS_SCENARIOS  # noqa: E402
+STUDENT_SCENARIOS.update(ROBUSTNESS_SCENARIOS)
+
+# Our versions of leaderboard scenes we could not see (scenarios/leaderboard_like.py).
+from scenarios.leaderboard_like import LEADERBOARD_LIKE  # noqa: E402
+STUDENT_SCENARIOS.update(LEADERBOARD_LIKE)
+
+# Hold-out scenes written after tuning (scenarios/holdout_suite.py).
+from scenarios.holdout_suite import HOLDOUT_SCENARIOS  # noqa: E402
+STUDENT_SCENARIOS.update(HOLDOUT_SCENARIOS)
+
+# Stand-ins for the leaderboard's parked-truck scenes (scenarios/truck_gap_suite.py).
+from scenarios.truck_gap_suite import TRUCK_GAP_SCENARIOS  # noqa: E402
+STUDENT_SCENARIOS.update(TRUCK_GAP_SCENARIOS)
+
+# Long event-day scenes (scenarios/festival_suite.py): rush hour, tournament, sports day, fair.
+from scenarios.festival_suite import FESTIVAL_SCENARIOS  # noqa: E402
+STUDENT_SCENARIOS.update(FESTIVAL_SCENARIOS)
+
+# Rebuild of the leaderboard's roundabout_pedestrian_yield scene + variants (scenarios/roundabout_suite.py).
+from scenarios.roundabout_suite import ROUNDABOUT_SCENARIOS  # noqa: E402
+STUDENT_SCENARIOS.update(ROUNDABOUT_SCENARIOS)
